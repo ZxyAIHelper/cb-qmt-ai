@@ -27,6 +27,7 @@ def prepare_candidates(merged: pd.DataFrame, min_amount: float, top_n: int) -> p
 def build_rolling_signal_frame(
     snapshot: pd.DataFrame,
     histories: dict[str, pd.DataFrame],
+    stock_histories: dict[str, pd.DataFrame] | None,
     min_amount: float,
     top_n: int,
     warmup_days: int,
@@ -37,29 +38,92 @@ def build_rolling_signal_frame(
         if symbol not in snapshot["symbol"].astype(str).tolist():
             continue
         static_row = snapshot.loc[snapshot["symbol"].astype(str) == str(symbol)].iloc[0].to_dict()
+        stock_symbol = str(static_row.get("stock_symbol", "")).zfill(6)
         enriched = history.copy()
         enriched["date"] = pd.to_datetime(enriched["date"], errors="coerce")
         enriched = enriched.sort_values("date").reset_index(drop=True)
-        enriched["return_1d"] = pd.to_numeric(enriched["close"], errors="coerce").pct_change()
-        enriched["bond_momentum_5d"] = enriched["close"] / enriched["close"].shift(5) - 1
-        enriched["bond_momentum_20d"] = enriched["close"] / enriched["close"].shift(20) - 1
+        close = pd.to_numeric(enriched["close"], errors="coerce")
+        volume = pd.to_numeric(enriched["volume"], errors="coerce")
+        enriched["return_1d"] = close.pct_change()
+        enriched["bond_momentum_5d"] = close / close.shift(5) - 1
+        enriched["bond_momentum_10d"] = close / close.shift(10) - 1
+        enriched["bond_momentum_20d"] = close / close.shift(20) - 1
+        enriched["bond_momentum_60d"] = close / close.shift(60) - 1
+        enriched["volatility_5d"] = enriched["return_1d"].rolling(5, min_periods=3).std()
         enriched["volatility_20d"] = enriched["return_1d"].rolling(20, min_periods=5).std()
-        enriched["avg_volume_20d"] = (
-            pd.to_numeric(enriched["volume"], errors="coerce").rolling(20, min_periods=5).mean()
-        )
+        enriched["volatility_60d"] = enriched["return_1d"].rolling(60, min_periods=10).std()
+        enriched["avg_volume_5d"] = volume.rolling(5, min_periods=3).mean()
+        enriched["avg_volume_20d"] = volume.rolling(20, min_periods=5).mean()
+        enriched["avg_volume_60d"] = volume.rolling(60, min_periods=10).mean()
+        rolling_high_20 = close.rolling(20, min_periods=5).max()
+        rolling_low_20 = close.rolling(20, min_periods=5).min()
+        rolling_high_60 = close.rolling(60, min_periods=10).max()
+        rolling_low_60 = close.rolling(60, min_periods=10).min()
+        enriched["price_percentile_20d"] = ((close - rolling_low_20) / (rolling_high_20 - rolling_low_20)).clip(0, 1)
+        enriched["price_percentile_60d"] = ((close - rolling_low_60) / (rolling_high_60 - rolling_low_60)).clip(0, 1)
+        enriched["max_drawdown_20d"] = (close / rolling_high_20 - 1).fillna(0.0)
+        enriched["max_drawdown_60d"] = (close / rolling_high_60 - 1).fillna(0.0)
+        delta = close.diff()
+        gain = delta.clip(lower=0).rolling(14, min_periods=5).mean()
+        loss = (-delta.clip(upper=0)).rolling(14, min_periods=5).mean()
+        rs = gain / loss.replace(0, pd.NA)
+        enriched["rsi_14"] = (100 - (100 / (1 + rs))).fillna(50.0)
         enriched["next_return"] = enriched["close"].shift(-1) / enriched["close"] - 1
 
+        stock_by_date: dict[str, dict] = {}
+        if stock_histories and stock_symbol in stock_histories:
+            stock_history = stock_histories[stock_symbol].copy()
+            stock_history["date"] = pd.to_datetime(stock_history["date"], errors="coerce")
+            stock_history = stock_history.sort_values("date").reset_index(drop=True)
+            stock_close = pd.to_numeric(stock_history["close"], errors="coerce")
+            stock_history["stock_momentum_5d"] = stock_close / stock_close.shift(5) - 1
+            stock_history["stock_momentum_10d"] = stock_close / stock_close.shift(10) - 1
+            stock_history["stock_momentum_20d"] = stock_close / stock_close.shift(20) - 1
+            stock_history["stock_momentum_60d"] = stock_close / stock_close.shift(60) - 1
+            stock_history["stock_volatility_20d"] = stock_close.pct_change().rolling(20, min_periods=5).std()
+            stock_by_date = {
+                row["date"].strftime("%Y-%m-%d"): row
+                for row in stock_history[
+                    [
+                        "date",
+                        "stock_momentum_5d",
+                        "stock_momentum_10d",
+                        "stock_momentum_20d",
+                        "stock_momentum_60d",
+                        "stock_volatility_20d",
+                    ]
+                ].to_dict("records")
+            }
+
         for row in enriched.iloc[warmup_days:-1].itertuples(index=False):
+            date_key = row.date.strftime("%Y-%m-%d")
+            stock_row = stock_by_date.get(date_key, {})
             feature_rows.append(
                 {
                     **static_row,
                     "symbol": str(symbol),
-                    "date": row.date.strftime("%Y-%m-%d"),
+                    "date": date_key,
                     "cb_close": float(row.close),
                     "bond_momentum_5d": float(0.0 if pd.isna(row.bond_momentum_5d) else row.bond_momentum_5d),
+                    "bond_momentum_10d": float(0.0 if pd.isna(row.bond_momentum_10d) else row.bond_momentum_10d),
                     "bond_momentum_20d": float(0.0 if pd.isna(row.bond_momentum_20d) else row.bond_momentum_20d),
+                    "bond_momentum_60d": float(0.0 if pd.isna(row.bond_momentum_60d) else row.bond_momentum_60d),
+                    "stock_momentum_5d": float(stock_row.get("stock_momentum_5d", 0.0) or 0.0),
+                    "stock_momentum_10d": float(stock_row.get("stock_momentum_10d", 0.0) or 0.0),
+                    "stock_momentum_20d": float(stock_row.get("stock_momentum_20d", 0.0) or 0.0),
+                    "stock_momentum_60d": float(stock_row.get("stock_momentum_60d", 0.0) or 0.0),
+                    "stock_volatility_20d": float(stock_row.get("stock_volatility_20d", 0.0) or 0.0),
+                    "volatility_5d": float(0.0 if pd.isna(row.volatility_5d) else row.volatility_5d),
                     "volatility_20d": float(0.0 if pd.isna(row.volatility_20d) else row.volatility_20d),
+                    "volatility_60d": float(0.0 if pd.isna(row.volatility_60d) else row.volatility_60d),
+                    "avg_volume_5d": float(0.0 if pd.isna(row.avg_volume_5d) else row.avg_volume_5d),
                     "avg_volume_20d": float(0.0 if pd.isna(row.avg_volume_20d) else row.avg_volume_20d),
+                    "avg_volume_60d": float(0.0 if pd.isna(row.avg_volume_60d) else row.avg_volume_60d),
+                    "max_drawdown_20d": float(0.0 if pd.isna(row.max_drawdown_20d) else row.max_drawdown_20d),
+                    "max_drawdown_60d": float(0.0 if pd.isna(row.max_drawdown_60d) else row.max_drawdown_60d),
+                    "price_percentile_20d": float(0.5 if pd.isna(row.price_percentile_20d) else row.price_percentile_20d),
+                    "price_percentile_60d": float(0.5 if pd.isna(row.price_percentile_60d) else row.price_percentile_60d),
+                    "rsi_14": float(50.0 if pd.isna(row.rsi_14) else row.rsi_14),
                     "next_return": float(0.0 if pd.isna(row.next_return) else row.next_return),
                     "price": float(row.close),
                 }
@@ -89,6 +153,7 @@ def build_candidate_bundle(client: AKShareClient, min_amount: float, top_n: int)
     snapshot = snapshot_result.universe.merge(snapshot_result.redeem, on="symbol", how="left")
     snapshot["redeem_status"] = snapshot["redeem_status"].fillna("正常")
     snapshot["redeem_count"] = snapshot["redeem_count"].fillna("")
+    snapshot["remaining_size"] = pd.to_numeric(snapshot["remaining_size"], errors="coerce").fillna(0.0)
     candidates = apply_basic_filters(snapshot, min_amount=min_amount)
     candidates = build_factor_frame(candidates)
     selected = select_portfolio(candidates, top_n=top_n)

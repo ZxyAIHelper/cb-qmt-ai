@@ -1,6 +1,6 @@
 import pandas as pd
 
-from cb_qmt_ai.strategy.factors import build_factor_frame
+from cb_qmt_ai.strategy.factors import available_factor_columns, build_factor_frame
 
 
 def test_build_factor_frame_adds_double_low_and_momentum() -> None:
@@ -29,3 +29,20 @@ def test_build_factor_frame_adds_double_low_and_momentum() -> None:
     assert round(result.loc[0, "price_to_conversion"], 6) == round(105.0 / 95.0, 6)
     assert result.loc[0, "listing_age_days"] > 300
     assert result.loc[0, "bond_momentum_20d"] == 0.08
+
+
+def test_available_factor_columns_lists_expanded_factor_set() -> None:
+    factor_columns = set(available_factor_columns())
+
+    assert {
+        "double_low",
+        "price_to_conversion",
+        "listing_age_days",
+        "bond_momentum_20d",
+        "bond_momentum_60d",
+        "stock_momentum_20d",
+        "volatility_20d",
+        "max_drawdown_60d",
+        "price_percentile_60d",
+        "rsi_14",
+    }.issubset(factor_columns)

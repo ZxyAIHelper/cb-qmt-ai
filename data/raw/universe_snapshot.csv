@@ -1,4 +1,4 @@
-symbol,spot_symbol,bond_name,stock_symbol,cb_close,convert_premium_rate,transfer_value,transfer_price,amount,stock_momentum_5d,listing_date,redeem_status,redeem_count
-123126,sz123126,瑞丰转债,300243,168.099,12.4,149.55,11.64,25000000,0.04,2021-09-10,已公告强赎,18/15 | 30
-118004,sh118004,博瑞转债,688166,183.044,15.2,159.0,34.74,19000000,0.02,2022-01-04,正常,6/15 | 30
-127024,sz127024,盈峰转债,000967,188.116,10.7,169.6,7.67,30000000,0.01,2020-11-04,正常,0/15 | 30
+symbol,spot_symbol,bond_name,stock_symbol,cb_close,convert_premium_rate,transfer_value,transfer_price,amount,stock_momentum_5d,listing_date,redeem_status,redeem_count,remaining_size
+123126,sz123126,瑞丰转债,300243,168.099,12.4,149.55,11.64,25000000,0.04,2021-09-10,已公告强赎,18/15 | 30,1.377
+118004,sh118004,博瑞转债,688166,183.044,15.2,159.0,34.74,19000000,0.02,2022-01-04,正常,6/15 | 30,1.002
+127024,sz127024,盈峰转债,000967,188.116,10.7,169.6,7.67,30000000,0.01,2020-11-04,正常,0/15 | 30,5.545

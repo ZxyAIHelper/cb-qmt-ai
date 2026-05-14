@@ -42,6 +42,32 @@ class AKShareClient:
             histories[symbol] = history
         return histories
 
+    def fetch_stock_histories(self, symbols: Iterable[str], lookback_days: int) -> dict[str, pd.DataFrame]:
+        histories: dict[str, pd.DataFrame] = {}
+        end_date = pd.Timestamp.today().strftime("%Y%m%d")
+        start_date = (pd.Timestamp.today() - pd.tseries.offsets.BDay(lookback_days + 30)).strftime("%Y%m%d")
+        for symbol in symbols:
+            symbol = str(symbol).zfill(6)
+            try:
+                history = ak.stock_zh_a_hist(
+                    symbol=symbol,
+                    period="daily",
+                    start_date=start_date,
+                    end_date=end_date,
+                    adjust="qfq",
+                ).tail(lookback_days + 1).copy()
+                history = pd.DataFrame(
+                    {
+                        "date": pd.to_datetime(history["日期"], errors="coerce").dt.strftime("%Y-%m-%d"),
+                        "close": pd.to_numeric(history["收盘"], errors="coerce"),
+                        "volume": pd.to_numeric(history["成交量"], errors="coerce"),
+                    }
+                )
+            except Exception:
+                history = self._fallback_stock_history(symbol, lookback_days + 1)
+            histories[symbol] = history
+        return histories
+
     def _fetch_universe_live(self) -> pd.DataFrame:
         info = ak.bond_zh_cov_info()
         spot = ak.bond_zh_hs_cov_spot()
@@ -96,6 +122,7 @@ class AKShareClient:
                 "symbol": redeem["代码"].astype(str),
                 "redeem_status": redeem["强赎状态"].astype(str),
                 "redeem_count": redeem["强赎天计数"].astype(str),
+                "remaining_size": pd.to_numeric(redeem["剩余规模"], errors="coerce"),
             }
         )
 
@@ -169,9 +196,9 @@ class AKShareClient:
     def _fallback_redeem(self) -> pd.DataFrame:
         return pd.DataFrame(
             [
-                {"symbol": "123126", "redeem_status": "已公告强赎", "redeem_count": "18/15 | 30"},
-                {"symbol": "118004", "redeem_status": "正常", "redeem_count": "6/15 | 30"},
-                {"symbol": "127024", "redeem_status": "正常", "redeem_count": "0/15 | 30"},
+                {"symbol": "123126", "redeem_status": "已公告强赎", "redeem_count": "18/15 | 30", "remaining_size": 1.377},
+                {"symbol": "118004", "redeem_status": "正常", "redeem_count": "6/15 | 30", "remaining_size": 1.002},
+                {"symbol": "127024", "redeem_status": "正常", "redeem_count": "0/15 | 30", "remaining_size": 5.545},
             ]
         )
 
@@ -187,5 +214,17 @@ class AKShareClient:
                 "low": [value - 1 for value in close],
                 "close": close,
                 "volume": [1_000_000] * rows,
+            }
+        )
+
+    def _fallback_stock_history(self, symbol: str, rows: int) -> pd.DataFrame:
+        index = pd.date_range(end=pd.Timestamp.today().normalize(), periods=rows, freq="B")
+        base = 10.0 + (int(symbol[-2:]) % 10)
+        close = [base + step * 0.08 for step in range(rows)]
+        return pd.DataFrame(
+            {
+                "date": index.strftime("%Y-%m-%d"),
+                "close": close,
+                "volume": [8_000_000] * rows,
             }
         )

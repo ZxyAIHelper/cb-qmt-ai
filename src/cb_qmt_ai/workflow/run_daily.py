@@ -42,9 +42,14 @@ def run_daily_workflow(base_dir: Path) -> dict:
 
     history_days = settings.backtest_years * 252 + settings.warmup_days + 1
     histories = client.fetch_histories(rolling_universe["symbol"].tolist(), history_days)
+    stock_histories = client.fetch_stock_histories(
+        rolling_universe["stock_symbol"].dropna().astype(str).tolist(),
+        history_days,
+    )
     signals, latest_selection = build_rolling_signal_frame(
         snapshot=rolling_universe,
         histories=histories,
+        stock_histories=stock_histories,
         min_amount=settings.min_amount,
         top_n=settings.rebalance_count,
         warmup_days=settings.warmup_days,
