@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cb-qmt-ai"
+version = "0.1.0"
+description = "Daily convertible bond research, backtesting, and QMT simulation workflow."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "akshare>=1.18.0",
+  "pandas>=1.5,<3",
+  "pydantic>=2,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8,<9",
+]
+
+[project.scripts]
+cb-qmt-ai = "cb_qmt_ai.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+

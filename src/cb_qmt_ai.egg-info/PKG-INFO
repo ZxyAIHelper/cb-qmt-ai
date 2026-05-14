@@ -1,0 +1,33 @@
+Metadata-Version: 2.4
+Name: cb-qmt-ai
+Version: 0.1.0
+Summary: Daily convertible bond research, backtesting, and QMT simulation workflow.
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+Requires-Dist: akshare>=1.18.0
+Requires-Dist: pandas<3,>=1.5
+Requires-Dist: pydantic<3,>=2
+Provides-Extra: dev
+Requires-Dist: pytest<9,>=8; extra == "dev"
+
+# cb-qmt-ai
+
+可转债日频数据获取、回测和 QMT 模拟交易项目。
+
+## 功能
+
+- 用 AKShare 获取可转债和正股日频数据
+- 构建双低增强轮动候选池
+- 自动运行日频回测
+- 通过 QMT 模拟适配器执行信号
+
+## 开发
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest tests -v
+PYTHONPATH=src python -m cb_qmt_ai.cli
+```
+

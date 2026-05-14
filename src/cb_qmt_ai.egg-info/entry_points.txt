@@ -1,0 +1,2 @@
+[console_scripts]
+cb-qmt-ai = cb_qmt_ai.cli:main
