@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cb-qmt-ai Report</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #f5f7fa;
+      color: #1f2933;
+    }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    section {
+      background: #fff;
+      border: 1px solid #d9e2ec;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    h1, h2 {
+      margin: 0 0 16px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .summary-card {
+      background: #f5f7fa;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .summary-card strong {
+      display: block;
+      font-size: 12px;
+      color: #52606d;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e4e7eb;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f5f7fa;
+      font-weight: 600;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    .empty-state {
+      color: #7b8794;
+      margin: 0;
+    }
+    label, select {
+      font: inherit;
+    }
+    select {
+      margin-bottom: 16px;
+      padding: 6px 8px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <h1>cb-qmt-ai Report</h1>
+      <div class="summary-grid">
+        <div class="summary-card"><strong>Source</strong><span>live</span></div>
+        <div class="summary-card"><strong>Recommended Strategy</strong><span>Baseline Multi-Factor</span></div>
+        <div class="summary-card"><strong>Recommendation Score</strong><span>0.85</span></div>
+        <div class="summary-card"><strong>Annualized Return</strong><span>15.09%</span></div>
+        <div class="summary-card"><strong>Max Drawdown</strong><span>-24.81%</span></div>
+        <div class="summary-card"><strong>Sharpe Ratio</strong><span>0.969</span></div>
+      </div>
+    </section>
+    <section>
+      <h2>Strategy Ranking</h2>
+      <div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Strategy ID</th><th>Recommendation Score</th></tr></thead><tbody><tr><td>Baseline Multi-Factor</td><td>baseline_multi_factor</td><td>0.85</td></tr><tr><td>Pure Double Low</td><td>pure_double_low</td><td>0.75</td></tr><tr><td>Double Low Momentum</td><td>double_low_momentum</td><td>0.4</td></tr></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Style</th><th>Annualized Return</th><th>Max Drawdown</th><th>Annualized Volatility</th><th>Sharpe Ratio</th><th>Recent 3M Return</th><th>Recent 6M Return</th><th>Selected Count</th></tr></thead><tbody><tr><td>Baseline Multi-Factor</td><td>balanced</td><td>15.09%</td><td>-24.81%</td><td>15.57%</td><td>0.969</td><td>23.44%</td><td>38.05%</td><td>5</td></tr><tr><td>Pure Double Low</td><td>defensive</td><td>16.18%</td><td>-27.47%</td><td>15.89%</td><td>1.019</td><td>22.55%</td><td>39.68%</td><td>5</td></tr><tr><td>Double Low Momentum</td><td>balanced</td><td>13.00%</td><td>-26.96%</td><td>17.63%</td><td>0.738</td><td>12.16%</td><td>33.21%</td><td>5</td></tr></tbody></table></div>
+    </section>
+    <section>
+      <h2>Recommended Holdings</h2>
+      <label for="strategy-selector">Strategy:</label>
+      <select id="strategy-selector"></select>
+      <div id="holdings-table">
+        <div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Bond Name</th><th>Target Weight</th><th>Price</th><th>Score</th></tr></thead><tbody><tr><td>118041</td><td>星球转债</td><td>20.00%</td><td>154.828</td><td>0.267</td></tr><tr><td>111010</td><td>立昂转债</td><td>20.00%</td><td>153.383</td><td>0.303</td></tr><tr><td>118018</td><td>瑞科转债</td><td>20.00%</td><td>163.178</td><td>0.349</td></tr><tr><td>113051</td><td>节能转债</td><td>20.00%</td><td>164.966</td><td>0.381</td></tr><tr><td>123160</td><td>泰福转债</td><td>20.00%</td><td>158.201</td><td>0.445</td></tr></tbody></table></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    window.REPORT_DATA = {"source": "live", "metrics": [{"total_return": 0.5314432613527135, "annualized_return": 0.1509440901577157, "max_drawdown": -0.24806770314950788, "annualized_volatility": 0.15570202994407165, "sharpe_ratio": 0.969442018269993, "recent_3m_return": 0.2343640334871836, "recent_6m_return": 0.3805175033767627, "strategy_id": "baseline_multi_factor", "strategy_name": "Baseline Multi-Factor", "style_tag": "balanced", "selected_count": 5}, {"total_return": 0.5757999565312307, "annualized_return": 0.16183468246977606, "max_drawdown": -0.2747323172418211, "annualized_volatility": 0.158884380439112, "sharpe_ratio": 1.0185688613475425, "recent_3m_return": 0.22551271088269853, "recent_6m_return": 0.3967794059135892, "strategy_id": "pure_double_low", "strategy_name": "Pure Double Low", "style_tag": "defensive", "selected_count": 5}, {"total_return": 0.44862983903395043, "annualized_return": 0.13003181159794375, "max_drawdown": -0.26956460891606426, "annualized_volatility": 0.17627172593053528, "sharpe_ratio": 0.7376782119282497, "recent_3m_return": 0.12162054924451741, "recent_6m_return": 0.33205661196187486, "strategy_id": "double_low_momentum", "strategy_name": "Double Low Momentum", "style_tag": "balanced", "selected_count": 5}], "recommendations": [{"total_return": 0.5314432613527135, "annualized_return": 0.1509440901577157, "max_drawdown": -0.24806770314950788, "annualized_volatility": 0.15570202994407165, "sharpe_ratio": 0.969442018269993, "recent_3m_return": 0.2343640334871836, "recent_6m_return": 0.3805175033767627, "strategy_id": "baseline_multi_factor", "strategy_name": "Baseline Multi-Factor", "style_tag": "balanced", "selected_count": 5, "recommendation_score": 0.85}, {"total_return": 0.5757999565312307, "annualized_return": 0.16183468246977606, "max_drawdown": -0.2747323172418211, "annualized_volatility": 0.158884380439112, "sharpe_ratio": 1.0185688613475425, "recent_3m_return": 0.22551271088269853, "recent_6m_return": 0.3967794059135892, "strategy_id": "pure_double_low", "strategy_name": "Pure Double Low", "style_tag": "defensive", "selected_count": 5, "recommendation_score": 0.75}, {"total_return": 0.44862983903395043, "annualized_return": 0.13003181159794375, "max_drawdown": -0.26956460891606426, "annualized_volatility": 0.17627172593053528, "sharpe_ratio": 0.7376782119282497, "recent_3m_return": 0.12162054924451741, "recent_6m_return": 0.33205661196187486, "strategy_id": "double_low_momentum", "strategy_name": "Double Low Momentum", "style_tag": "balanced", "selected_count": 5, "recommendation_score": 0.39999999999999997}], "holdings": [{"symbol": "118041", "spot_symbol": "sh118041", "bond_name": "星球转债", "stock_symbol": "688633", "cb_close": 154.828, "convert_premium_rate": -1.82, "transfer_value": 166.8107, "transfer_price": 23.14, "amount": 2599007257.0, "stock_momentum_5d": -0.04635761589403975, "listing_date": "2023-08-22", "redeem_status": "", "redeem_count": "13/15 | 30", "remaining_size": 5.251, "date": "2026-05-14", "avg_volume_20d": 2816209.0, "avg_volume_5d": 3207924.0, "avg_volume_60d": 1224765.1666666667, "bond_momentum_5d": -0.056697576370526415, "bond_momentum_10d": -0.02044793116538024, "bond_momentum_20d": 0.07803176415705226, "bond_momentum_60d": 0.11280573264430438, "stock_momentum_10d": 0.10159118727050176, "stock_momentum_20d": 0.41955835962145116, "stock_momentum_60d": 0.42800476001586674, "volatility_5d": 0.06345046495172568, "volatility_20d": 0.03568473682743185, "volatility_60d": 0.024445439079022406, "max_drawdown_20d": -0.11366810927159898, "max_drawdown_60d": -0.11366810927159898, "price_percentile_20d": 0.33778014941302065, "price_percentile_60d": 0.5140241813108818, "rsi_14": 50.85549627056019, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 153.008, "price_to_conversion": 0.9281658790473273, "listing_age_days": 996, "stock_volatility_20d": 0.05264504015585348, "next_return": 0.05783191670757226, "price": 154.828, "score": 0.2672222222222222, "strategy_id": "baseline_multi_factor", "strategy_name": "Baseline Multi-Factor", "style_tag": "balanced", "target_weight": 0.2}, {"symbol": "111010", "spot_symbol": "sh111010", "bond_name": "立昂转债", "stock_symbol": "605358", "cb_close": 153.383, "convert_premium_rate": -0.31, "transfer_value": 153.6469, "transfer_price": 33.59, "amount": 974111681.0, "stock_momentum_5d": 0.134463028169014, "listing_date": "2022-12-07", "redeem_status": "", "redeem_count": "7/15 | 30", "remaining_size": 31.581, "date": "2026-05-14", "avg_volume_20d": 3280117.0, "avg_volume_5d": 7719062.0, "avg_volume_60d": 1891293.0, "bond_momentum_5d": 0.09202816520358548, "bond_momentum_10d": 0.048622078197318785, "bond_momentum_20d": 0.09843309127887823, "bond_momentum_60d": 0.07023591060376644, "stock_momentum_10d": 0.27472799208704246, "stock_momentum_20d": 0.4447869955156949, "stock_momentum_60d": 0.3157223072996427, "volatility_5d": 0.03642167809677782, "volatility_20d": 0.02383479229783881, "volatility_60d": 0.01895447563413332, "max_drawdown_20d": -0.0191209479897424, "max_drawdown_60d": -0.0191209479897424, "price_percentile_20d": 0.818556951271316, "price_percentile_60d": 0.8792748415229951, "rsi_14": 61.83672951506079, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 153.073, "price_to_conversion": 0.9982824254833649, "listing_age_days": 1254, "stock_volatility_20d": 0.035882936826595, "next_return": -0.0014212787597062126, "price": 153.383, "score": 0.3033333333333333, "strategy_id": "baseline_multi_factor", "strategy_name": "Baseline Multi-Factor", "style_tag": "balanced", "target_weight": 0.2}, {"symbol": "118018", "spot_symbol": "sh118018", "bond_name": "瑞科转债", "stock_symbol": "688323", "cb_close": 163.178, "convert_premium_rate": 0.83, "transfer_value": 152.3333, "transfer_price": 21.0, "amount": 710675818.0, "stock_momentum_5d": 0.2018061827023272, "listing_date": "2022-09-14", "redeem_status": "", "redeem_count": "7/15 | 30", "remaining_size": 4.055, "date": "2026-05-14", "avg_volume_20d": 2365973.5, "avg_volume_5d": 4839846.0, "avg_volume_60d": 958942.5, "bond_momentum_5d": 0.08661459269765803, "bond_momentum_10d": 0.10568433605951988, "bond_momentum_20d": 0.18239786675941616, "bond_momentum_60d": 0.2138781643568628, "stock_momentum_10d": 0.4464882943143813, "stock_momentum_20d": 0.7291354322838579, "stock_momentum_60d": 0.3611329661683713, "volatility_5d": 0.03429841912863544, "volatility_20d": 0.02758191341139397, "volatility_60d": 0.01845225958693882, "max_drawdown_20d": 0.0, "max_drawdown_60d": 0.0, "price_percentile_20d": 1.0, "price_percentile_60d": 1.0, "rsi_14": 68.16206445658027, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 164.008, "price_to_conversion": 1.0711906063874412, "listing_age_days": 1338, "stock_volatility_20d": 0.07940132475138177, "next_return": -0.058690509750088826, "price": 163.178, "score": 0.3486111111111111, "strategy_id": "baseline_multi_factor", "strategy_name": "Baseline Multi-Factor", "style_tag": "balanced", "target_weight": 0.2}, {"symbol": "113051", "spot_symbol": "sh113051", "bond_name": "节能转债", "stock_symbol": "601016", "cb_close": 164.966, "convert_premium_rate": 4.16, "transfer_value": 151.0511, "transfer_price": 3.33, "amount": 1507198439.0, "stock_momentum_5d": 0.022044088176352616, "listing_date": "2021-07-22", "redeem_status": "", "redeem_count": "13/15 | 30", "remaining_size": 26.52, "date": "2026-05-14", "avg_volume_20d": 5873583.5, "avg_volume_5d": 10275554.0, "avg_volume_60d": 5879017.0, "bond_momentum_5d": 0.04708406326960679, "bond_momentum_10d": 0.06097011949628928, "bond_momentum_20d": 0.1877285948794747, "bond_momentum_60d": 0.2947039618258305, "stock_momentum_10d": 0.09677419354838701, "stock_momentum_20d": 0.2592592592592593, "stock_momentum_60d": 0.6451612903225805, "volatility_5d": 0.09839482864762851, "volatility_20d": 0.05184346510596156, "volatility_60d": 0.03875234355536853, "max_drawdown_20d": -0.11786661533196441, "max_drawdown_60d": -0.11786661533196441, "price_percentile_20d": 0.5357526485393543, "price_percentile_60d": 0.6249319357473455, "rsi_14": 59.801367937786935, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 169.126, "price_to_conversion": 1.0921204810822298, "listing_age_days": 1757, "stock_volatility_20d": 0.051846828094650195, "next_return": -0.04627620236897312, "price": 164.966, "score": 0.3811111111111111, "strategy_id": "baseline_multi_factor", "strategy_name": "Baseline Multi-Factor", "style_tag": "balanced", "target_weight": 0.2}, {"symbol": "123160", "spot_symbol": "sz123160", "bond_name": "泰福转债", "stock_symbol": "300992", "cb_close": 158.201, "convert_premium_rate": 7.7, "transfer_value": 154.3247, "transfer_price": 19.77, "amount": 1883656307.0, "stock_momentum_5d": -0.06328705198579265, "listing_date": "2022-10-25", "redeem_status": "", "redeem_count": "8/15 | 30", "remaining_size": 2.315, "date": "2026-05-14", "avg_volume_20d": 866228.8, "avg_volume_5d": 587189.2, "avg_volume_60d": 1330383.9666666666, "bond_momentum_5d": -0.0903387920327523, "bond_momentum_10d": -0.15989506720265945, "bond_momentum_20d": -0.12884911894273132, "bond_momentum_60d": -0.16550530918835094, "stock_momentum_10d": -0.07933989209774672, "stock_momentum_20d": -0.07405043089690377, "stock_momentum_60d": -0.12090909090909085, "volatility_5d": 0.03626991607536912, "volatility_20d": 0.026316473902936573, "volatility_60d": 0.037634465522308015, "max_drawdown_20d": -0.20422032193158957, "max_drawdown_60d": -0.28808838088380884, "price_percentile_20d": 0.0, "price_percentile_60d": 0.0, "rsi_14": 14.814118001204122, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 165.90099999999998, "price_to_conversion": 1.0251178197657276, "listing_age_days": 1297, "stock_volatility_20d": 0.027578866738, "next_return": 0.0506254701297717, "price": 158.201, "score": 0.44499999999999995, "strategy_id": "baseline_multi_factor", "strategy_name": "Baseline Multi-Factor", "style_tag": "balanced", "target_weight": 0.2}, {"symbol": "118041", "spot_symbol": "sh118041", "bond_name": "星球转债", "stock_symbol": "688633", "cb_close": 154.828, "convert_premium_rate": -1.82, "transfer_value": 166.8107, "transfer_price": 23.14, "amount": 2599007257.0, "stock_momentum_5d": -0.04635761589403975, "listing_date": "2023-08-22", "redeem_status": "", "redeem_count": "13/15 | 30", "remaining_size": 5.251, "date": "2026-05-14", "avg_volume_20d": 2816209.0, "avg_volume_5d": 3207924.0, "avg_volume_60d": 1224765.1666666667, "bond_momentum_5d": -0.056697576370526415, "bond_momentum_10d": -0.02044793116538024, "bond_momentum_20d": 0.07803176415705226, "bond_momentum_60d": 0.11280573264430438, "stock_momentum_10d": 0.10159118727050176, "stock_momentum_20d": 0.41955835962145116, "stock_momentum_60d": 0.42800476001586674, "volatility_5d": 0.06345046495172568, "volatility_20d": 0.03568473682743185, "volatility_60d": 0.024445439079022406, "max_drawdown_20d": -0.11366810927159898, "max_drawdown_60d": -0.11366810927159898, "price_percentile_20d": 0.33778014941302065, "price_percentile_60d": 0.5140241813108818, "rsi_14": 50.85549627056019, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 153.008, "price_to_conversion": 0.9281658790473273, "listing_age_days": 996, "stock_volatility_20d": 0.05264504015585348, "next_return": 0.05783191670757226, "price": 154.828, "score": 0.09444444444444444, "strategy_id": "pure_double_low", "strategy_name": "Pure Double Low", "style_tag": "defensive", "target_weight": 0.2}, {"symbol": "111010", "spot_symbol": "sh111010", "bond_name": "立昂转债", "stock_symbol": "605358", "cb_close": 153.383, "convert_premium_rate": -0.31, "transfer_value": 153.6469, "transfer_price": 33.59, "amount": 974111681.0, "stock_momentum_5d": 0.134463028169014, "listing_date": "2022-12-07", "redeem_status": "", "redeem_count": "7/15 | 30", "remaining_size": 31.581, "date": "2026-05-14", "avg_volume_20d": 3280117.0, "avg_volume_5d": 7719062.0, "avg_volume_60d": 1891293.0, "bond_momentum_5d": 0.09202816520358548, "bond_momentum_10d": 0.048622078197318785, "bond_momentum_20d": 0.09843309127887823, "bond_momentum_60d": 0.07023591060376644, "stock_momentum_10d": 0.27472799208704246, "stock_momentum_20d": 0.4447869955156949, "stock_momentum_60d": 0.3157223072996427, "volatility_5d": 0.03642167809677782, "volatility_20d": 0.02383479229783881, "volatility_60d": 0.01895447563413332, "max_drawdown_20d": -0.0191209479897424, "max_drawdown_60d": -0.0191209479897424, "price_percentile_20d": 0.818556951271316, "price_percentile_60d": 0.8792748415229951, "rsi_14": 61.83672951506079, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 153.073, "price_to_conversion": 0.9982824254833649, "listing_age_days": 1254, "stock_volatility_20d": 0.035882936826595, "next_return": -0.0014212787597062126, "price": 153.383, "score": 0.13333333333333333, "strategy_id": "pure_double_low", "strategy_name": "Pure Double Low", "style_tag": "defensive", "target_weight": 0.2}, {"symbol": "118018", "spot_symbol": "sh118018", "bond_name": "瑞科转债", "stock_symbol": "688323", "cb_close": 163.178, "convert_premium_rate": 0.83, "transfer_value": 152.3333, "transfer_price": 21.0, "amount": 710675818.0, "stock_momentum_5d": 0.2018061827023272, "listing_date": "2022-09-14", "redeem_status": "", "redeem_count": "7/15 | 30", "remaining_size": 4.055, "date": "2026-05-14", "avg_volume_20d": 2365973.5, "avg_volume_5d": 4839846.0, "avg_volume_60d": 958942.5, "bond_momentum_5d": 0.08661459269765803, "bond_momentum_10d": 0.10568433605951988, "bond_momentum_20d": 0.18239786675941616, "bond_momentum_60d": 0.2138781643568628, "stock_momentum_10d": 0.4464882943143813, "stock_momentum_20d": 0.7291354322838579, "stock_momentum_60d": 0.3611329661683713, "volatility_5d": 0.03429841912863544, "volatility_20d": 0.02758191341139397, "volatility_60d": 0.01845225958693882, "max_drawdown_20d": 0.0, "max_drawdown_60d": 0.0, "price_percentile_20d": 1.0, "price_percentile_60d": 1.0, "rsi_14": 68.16206445658027, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 164.008, "price_to_conversion": 1.0711906063874412, "listing_age_days": 1338, "stock_volatility_20d": 0.07940132475138177, "next_return": -0.058690509750088826, "price": 163.178, "score": 0.22777777777777775, "strategy_id": "pure_double_low", "strategy_name": "Pure Double Low", "style_tag": "defensive", "target_weight": 0.2}, {"symbol": "113051", "spot_symbol": "sh113051", "bond_name": "节能转债", "stock_symbol": "601016", "cb_close": 164.966, "convert_premium_rate": 4.16, "transfer_value": 151.0511, "transfer_price": 3.33, "amount": 1507198439.0, "stock_momentum_5d": 0.022044088176352616, "listing_date": "2021-07-22", "redeem_status": "", "redeem_count": "13/15 | 30", "remaining_size": 26.52, "date": "2026-05-14", "avg_volume_20d": 5873583.5, "avg_volume_5d": 10275554.0, "avg_volume_60d": 5879017.0, "bond_momentum_5d": 0.04708406326960679, "bond_momentum_10d": 0.06097011949628928, "bond_momentum_20d": 0.1877285948794747, "bond_momentum_60d": 0.2947039618258305, "stock_momentum_10d": 0.09677419354838701, "stock_momentum_20d": 0.2592592592592593, "stock_momentum_60d": 0.6451612903225805, "volatility_5d": 0.09839482864762851, "volatility_20d": 0.05184346510596156, "volatility_60d": 0.03875234355536853, "max_drawdown_20d": -0.11786661533196441, "max_drawdown_60d": -0.11786661533196441, "price_percentile_20d": 0.5357526485393543, "price_percentile_60d": 0.6249319357473455, "rsi_14": 59.801367937786935, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 169.126, "price_to_conversion": 1.0921204810822298, "listing_age_days": 1757, "stock_volatility_20d": 0.051846828094650195, "next_return": -0.04627620236897312, "price": 164.966, "score": 0.3055555555555555, "strategy_id": "pure_double_low", "strategy_name": "Pure Double Low", "style_tag": "defensive", "target_weight": 0.2}, {"symbol": "123160", "spot_symbol": "sz123160", "bond_name": "泰福转债", "stock_symbol": "300992", "cb_close": 158.201, "convert_premium_rate": 7.7, "transfer_value": 154.3247, "transfer_price": 19.77, "amount": 1883656307.0, "stock_momentum_5d": -0.06328705198579265, "listing_date": "2022-10-25", "redeem_status": "", "redeem_count": "8/15 | 30", "remaining_size": 2.315, "date": "2026-05-14", "avg_volume_20d": 866228.8, "avg_volume_5d": 587189.2, "avg_volume_60d": 1330383.9666666666, "bond_momentum_5d": -0.0903387920327523, "bond_momentum_10d": -0.15989506720265945, "bond_momentum_20d": -0.12884911894273132, "bond_momentum_60d": -0.16550530918835094, "stock_momentum_10d": -0.07933989209774672, "stock_momentum_20d": -0.07405043089690377, "stock_momentum_60d": -0.12090909090909085, "volatility_5d": 0.03626991607536912, "volatility_20d": 0.026316473902936573, "volatility_60d": 0.037634465522308015, "max_drawdown_20d": -0.20422032193158957, "max_drawdown_60d": -0.28808838088380884, "price_percentile_20d": 0.0, "price_percentile_60d": 0.0, "rsi_14": 14.814118001204122, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 165.90099999999998, "price_to_conversion": 1.0251178197657276, "listing_age_days": 1297, "stock_volatility_20d": 0.027578866738, "next_return": 0.0506254701297717, "price": 158.201, "score": 0.3277777777777777, "strategy_id": "pure_double_low", "strategy_name": "Pure Double Low", "style_tag": "defensive", "target_weight": 0.2}, {"symbol": "118018", "spot_symbol": "sh118018", "bond_name": "瑞科转债", "stock_symbol": "688323", "cb_close": 163.178, "convert_premium_rate": 0.83, "transfer_value": 152.3333, "transfer_price": 21.0, "amount": 710675818.0, "stock_momentum_5d": 0.2018061827023272, "listing_date": "2022-09-14", "redeem_status": "", "redeem_count": "7/15 | 30", "remaining_size": 4.055, "date": "2026-05-14", "avg_volume_20d": 2365973.5, "avg_volume_5d": 4839846.0, "avg_volume_60d": 958942.5, "bond_momentum_5d": 0.08661459269765803, "bond_momentum_10d": 0.10568433605951988, "bond_momentum_20d": 0.18239786675941616, "bond_momentum_60d": 0.2138781643568628, "stock_momentum_10d": 0.4464882943143813, "stock_momentum_20d": 0.7291354322838579, "stock_momentum_60d": 0.3611329661683713, "volatility_5d": 0.03429841912863544, "volatility_20d": 0.02758191341139397, "volatility_60d": 0.01845225958693882, "max_drawdown_20d": 0.0, "max_drawdown_60d": 0.0, "price_percentile_20d": 1.0, "price_percentile_60d": 1.0, "rsi_14": 68.16206445658027, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 164.008, "price_to_conversion": 1.0711906063874412, "listing_age_days": 1338, "stock_volatility_20d": 0.07940132475138177, "next_return": -0.058690509750088826, "price": 163.178, "score": 0.23888888888888887, "strategy_id": "double_low_momentum", "strategy_name": "Double Low Momentum", "style_tag": "balanced", "target_weight": 0.2}, {"symbol": "111010", "spot_symbol": "sh111010", "bond_name": "立昂转债", "stock_symbol": "605358", "cb_close": 153.383, "convert_premium_rate": -0.31, "transfer_value": 153.6469, "transfer_price": 33.59, "amount": 974111681.0, "stock_momentum_5d": 0.134463028169014, "listing_date": "2022-12-07", "redeem_status": "", "redeem_count": "7/15 | 30", "remaining_size": 31.581, "date": "2026-05-14", "avg_volume_20d": 3280117.0, "avg_volume_5d": 7719062.0, "avg_volume_60d": 1891293.0, "bond_momentum_5d": 0.09202816520358548, "bond_momentum_10d": 0.048622078197318785, "bond_momentum_20d": 0.09843309127887823, "bond_momentum_60d": 0.07023591060376644, "stock_momentum_10d": 0.27472799208704246, "stock_momentum_20d": 0.4447869955156949, "stock_momentum_60d": 0.3157223072996427, "volatility_5d": 0.03642167809677782, "volatility_20d": 0.02383479229783881, "volatility_60d": 0.01895447563413332, "max_drawdown_20d": -0.0191209479897424, "max_drawdown_60d": -0.0191209479897424, "price_percentile_20d": 0.818556951271316, "price_percentile_60d": 0.8792748415229951, "rsi_14": 61.83672951506079, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 153.073, "price_to_conversion": 0.9982824254833649, "listing_age_days": 1254, "stock_volatility_20d": 0.035882936826595, "next_return": -0.0014212787597062126, "price": 153.383, "score": 0.28888888888888886, "strategy_id": "double_low_momentum", "strategy_name": "Double Low Momentum", "style_tag": "balanced", "target_weight": 0.2}, {"symbol": "118041", "spot_symbol": "sh118041", "bond_name": "星球转债", "stock_symbol": "688633", "cb_close": 154.828, "convert_premium_rate": -1.82, "transfer_value": 166.8107, "transfer_price": 23.14, "amount": 2599007257.0, "stock_momentum_5d": -0.04635761589403975, "listing_date": "2023-08-22", "redeem_status": "", "redeem_count": "13/15 | 30", "remaining_size": 5.251, "date": "2026-05-14", "avg_volume_20d": 2816209.0, "avg_volume_5d": 3207924.0, "avg_volume_60d": 1224765.1666666667, "bond_momentum_5d": -0.056697576370526415, "bond_momentum_10d": -0.02044793116538024, "bond_momentum_20d": 0.07803176415705226, "bond_momentum_60d": 0.11280573264430438, "stock_momentum_10d": 0.10159118727050176, "stock_momentum_20d": 0.41955835962145116, "stock_momentum_60d": 0.42800476001586674, "volatility_5d": 0.06345046495172568, "volatility_20d": 0.03568473682743185, "volatility_60d": 0.024445439079022406, "max_drawdown_20d": -0.11366810927159898, "max_drawdown_60d": -0.11366810927159898, "price_percentile_20d": 0.33778014941302065, "price_percentile_60d": 0.5140241813108818, "rsi_14": 50.85549627056019, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 153.008, "price_to_conversion": 0.9281658790473273, "listing_age_days": 996, "stock_volatility_20d": 0.05264504015585348, "next_return": 0.05783191670757226, "price": 154.828, "score": 0.3111111111111111, "strategy_id": "double_low_momentum", "strategy_name": "Double Low Momentum", "style_tag": "balanced", "target_weight": 0.2}, {"symbol": "113051", "spot_symbol": "sh113051", "bond_name": "节能转债", "stock_symbol": "601016", "cb_close": 164.966, "convert_premium_rate": 4.16, "transfer_value": 151.0511, "transfer_price": 3.33, "amount": 1507198439.0, "stock_momentum_5d": 0.022044088176352616, "listing_date": "2021-07-22", "redeem_status": "", "redeem_count": "13/15 | 30", "remaining_size": 26.52, "date": "2026-05-14", "avg_volume_20d": 5873583.5, "avg_volume_5d": 10275554.0, "avg_volume_60d": 5879017.0, "bond_momentum_5d": 0.04708406326960679, "bond_momentum_10d": 0.06097011949628928, "bond_momentum_20d": 0.1877285948794747, "bond_momentum_60d": 0.2947039618258305, "stock_momentum_10d": 0.09677419354838701, "stock_momentum_20d": 0.2592592592592593, "stock_momentum_60d": 0.6451612903225805, "volatility_5d": 0.09839482864762851, "volatility_20d": 0.05184346510596156, "volatility_60d": 0.03875234355536853, "max_drawdown_20d": -0.11786661533196441, "max_drawdown_60d": -0.11786661533196441, "price_percentile_20d": 0.5357526485393543, "price_percentile_60d": 0.6249319357473455, "rsi_14": 59.801367937786935, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 169.126, "price_to_conversion": 1.0921204810822298, "listing_age_days": 1757, "stock_volatility_20d": 0.051846828094650195, "next_return": -0.04627620236897312, "price": 164.966, "score": 0.3694444444444444, "strategy_id": "double_low_momentum", "strategy_name": "Double Low Momentum", "style_tag": "balanced", "target_weight": 0.2}, {"symbol": "111001", "spot_symbol": "sh111001", "bond_name": "山玻转债", "stock_symbol": "605006", "cb_close": 165.002, "convert_premium_rate": 23.13, "transfer_value": 131.0376, "transfer_price": 11.18, "amount": 833164023.0, "stock_momentum_5d": 0.14423076923076938, "listing_date": "2021-12-06", "redeem_status": "", "redeem_count": "6/15 | 30", "remaining_size": 5.994, "date": "2026-05-14", "avg_volume_20d": 5259761.5, "avg_volume_5d": 12967460.0, "avg_volume_60d": 3617272.3333333335, "bond_momentum_5d": -0.0024665981500513467, "bond_momentum_10d": 0.11528530680113014, "bond_momentum_20d": 0.16369047619047628, "bond_momentum_60d": 0.2225630538513974, "stock_momentum_10d": 0.3641975308641976, "stock_momentum_20d": 0.46219281663516076, "stock_momentum_60d": 0.8416666666666666, "volatility_5d": 0.1165388344865137, "volatility_20d": 0.05800003624863608, "volatility_60d": 0.04535656237558032, "max_drawdown_20d": -0.2100821025923354, "max_drawdown_60d": -0.2100821025923354, "price_percentile_20d": 0.34787196100576623, "price_percentile_60d": 0.4422739635494778, "rsi_14": 58.161110092693704, "pure_bond_value": 100.0, "pure_bond_premium_rate": 0.0, "double_low": 188.132, "price_to_conversion": 1.2591958338675313, "listing_age_days": 1620, "stock_volatility_20d": 0.05572122207822654, "next_return": -0.02218154931455374, "price": 165.002, "score": 0.45, "strategy_id": "double_low_momentum", "strategy_name": "Double Low Momentum", "style_tag": "balanced", "target_weight": 0.2}]};
+
+    (function () {
+      var selector = document.getElementById("strategy-selector");
+      var tableContainer = document.getElementById("holdings-table");
+      var recommendations = window.REPORT_DATA.recommendations || [];
+      var holdings = window.REPORT_DATA.holdings || [];
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function renderHoldings(strategyId) {
+        var rows = holdings.filter(function (row) {
+          return !strategyId || String(row.strategy_id || "") === String(strategyId);
+        });
+        if (!rows.length) {
+          tableContainer.innerHTML = '<p class="empty-state">No holdings available.</p>';
+          return;
+        }
+
+        var html = '<div class="table-wrap"><table><thead><tr>' +
+          '<th>Symbol</th><th>Bond Name</th><th>Target Weight</th><th>Price</th><th>Score</th>' +
+          '</tr></thead><tbody>';
+
+        rows.forEach(function (row) {
+          html += '<tr>' +
+            '<td>' + escapeHtml(row.symbol || "") + '</td>' +
+            '<td>' + escapeHtml(row.bond_name || "") + '</td>' +
+            '<td>' + escapeHtml(row.target_weight || "") + '</td>' +
+            '<td>' + escapeHtml(row.price || "") + '</td>' +
+            '<td>' + escapeHtml(row.score || "") + '</td>' +
+            '</tr>';
+        });
+
+        html += '</tbody></table></div>';
+        tableContainer.innerHTML = html;
+      }
+
+      recommendations.forEach(function (item, index) {
+        var option = document.createElement("option");
+        option.value = item.strategy_id || "";
+        option.textContent = item.strategy_name || item.strategy_id || ("Strategy " + (index + 1));
+        selector.appendChild(option);
+      });
+
+      if (!selector.options.length) {
+        var fallbackOption = document.createElement("option");
+        fallbackOption.value = "";
+        fallbackOption.textContent = "All holdings";
+        selector.appendChild(fallbackOption);
+      }
+
+      selector.addEventListener("change", function (event) {
+        renderHoldings(event.target.value);
+      });
+
+      renderHoldings(selector.value);
+    })();
+  </script>
+</body>
+</html>

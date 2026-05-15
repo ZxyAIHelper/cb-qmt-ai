@@ -12,6 +12,7 @@ dependencies = [
   "akshare>=1.18.0",
   "pandas>=1.5,<3",
   "pydantic>=2,<3",
+  "urllib3<2",
 ]
 
 [project.optional-dependencies]
@@ -27,4 +28,3 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
-

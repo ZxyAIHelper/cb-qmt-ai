@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Mapping
 
 import pandas as pd
 
 from cb_qmt_ai.data.akshare_client import AKShareClient, SnapshotResult
 from cb_qmt_ai.strategy.factors import build_factor_frame
 from cb_qmt_ai.strategy.filters import apply_basic_filters
-from cb_qmt_ai.strategy.portfolio import select_portfolio
+from cb_qmt_ai.strategy.portfolio import select_portfolio, select_portfolio_for_strategy
+from cb_qmt_ai.strategy.scoring import DEFAULT_FACTOR_WEIGHTS
+from cb_qmt_ai.strategy.types import StrategyDefinition
 
 
 @dataclass
@@ -24,14 +27,41 @@ def prepare_candidates(merged: pd.DataFrame, min_amount: float, top_n: int) -> p
     return select_portfolio(factored, top_n=top_n)
 
 
-def build_rolling_signal_frame(
+def _empty_strategy_frame(
+    base_columns: list[str] | None = None,
+    *,
+    include_target_weight: bool,
+) -> pd.DataFrame:
+    columns = list(base_columns or [])
+    if include_target_weight and "date" not in columns:
+        columns.append("date")
+    for column in ["score", "strategy_id", "strategy_name", "style_tag"]:
+        if column not in columns:
+            columns.append(column)
+    if include_target_weight and "target_weight" not in columns:
+        columns.append("target_weight")
+    return pd.DataFrame({column: pd.Series(dtype="object") for column in columns})
+
+
+def _build_rolling_strategy(min_amount: float, top_n: int) -> StrategyDefinition:
+    return StrategyDefinition(
+        strategy_id="legacy_rolling",
+        name="Legacy Rolling",
+        style_tag="balanced",
+        portfolio_size=top_n,
+        min_amount=min_amount,
+        min_listing_age_days=60,
+        exclude_redeem=True,
+        factor_weights=dict(DEFAULT_FACTOR_WEIGHTS),
+    )
+
+
+def _build_feature_frame(
     snapshot: pd.DataFrame,
     histories: dict[str, pd.DataFrame],
     stock_histories: dict[str, pd.DataFrame] | None,
-    min_amount: float,
-    top_n: int,
     warmup_days: int,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+) -> pd.DataFrame:
     feature_rows: list[dict] = []
 
     for symbol, history in histories.items():
@@ -66,9 +96,9 @@ def build_rolling_signal_frame(
         delta = close.diff()
         gain = delta.clip(lower=0).rolling(14, min_periods=5).mean()
         loss = (-delta.clip(upper=0)).rolling(14, min_periods=5).mean()
-        rs = gain / loss.replace(0, pd.NA)
+        rs = gain.div(loss.mask(loss == 0))
         enriched["rsi_14"] = (100 - (100 / (1 + rs))).fillna(50.0)
-        enriched["next_return"] = enriched["close"].shift(-1) / enriched["close"] - 1
+        enriched["next_return"] = close.shift(-1).div(close) - 1
 
         stock_by_date: dict[str, dict] = {}
         if stock_histories and stock_symbol in stock_histories:
@@ -129,23 +159,90 @@ def build_rolling_signal_frame(
                 }
             )
 
-    feature_frame = pd.DataFrame(feature_rows)
+    return pd.DataFrame(feature_rows)
+
+
+def _build_daily_factor_frames(feature_frame: pd.DataFrame) -> list[tuple[str, pd.DataFrame]]:
     if feature_frame.empty:
-        return pd.DataFrame(), pd.DataFrame()
+        return []
+    return [
+        (str(current_date), build_factor_frame(day_frame).reset_index(drop=True))
+        for current_date, day_frame in feature_frame.groupby("date")
+    ]
 
-    signal_frames: list[pd.DataFrame] = []
-    latest_selection = pd.DataFrame()
-    for current_date, day_frame in feature_frame.groupby("date"):
-        prepared = prepare_candidates(day_frame, min_amount=min_amount, top_n=top_n).copy()
-        if prepared.empty:
-            continue
-        prepared["target_weight"] = 1 / len(prepared)
-        prepared["date"] = current_date
-        signal_frames.append(prepared)
-        latest_selection = prepared
 
-    signals = pd.concat(signal_frames, ignore_index=True) if signal_frames else pd.DataFrame()
-    return signals, latest_selection.reset_index(drop=True)
+def build_multi_strategy_signal_frames(
+    snapshot: pd.DataFrame,
+    histories: dict[str, pd.DataFrame],
+    stock_histories: dict[str, pd.DataFrame] | None,
+    strategies: Mapping[str, StrategyDefinition],
+    warmup_days: int,
+) -> dict[str, dict[str, pd.DataFrame]]:
+    feature_frame = _build_feature_frame(
+        snapshot=snapshot,
+        histories=histories,
+        stock_histories=stock_histories,
+        warmup_days=warmup_days,
+    )
+    daily_factor_frames = _build_daily_factor_frames(feature_frame)
+    base_columns = list(daily_factor_frames[0][1].columns) if daily_factor_frames else None
+    outputs: dict[str, dict[str, pd.DataFrame]] = {}
+
+    for strategy_id, strategy in strategies.items():
+        if strategy_id != strategy.strategy_id:
+            raise ValueError(
+                f"Strategy mapping key '{strategy_id}' does not match strategy_id '{strategy.strategy_id}'"
+            )
+        signal_frames: list[pd.DataFrame] = []
+        latest_selection = _empty_strategy_frame(base_columns, include_target_weight=False)
+        for current_date, day_frame in daily_factor_frames:
+            prepared = select_portfolio_for_strategy(day_frame, strategy).copy()
+            if prepared.empty:
+                continue
+            prepared["target_weight"] = 1 / len(prepared)
+            prepared["date"] = current_date
+            signal_frames.append(prepared)
+            latest_selection = prepared
+        signals = (
+            pd.concat(signal_frames, ignore_index=True)
+            if signal_frames
+            else _empty_strategy_frame(base_columns, include_target_weight=True)
+        )
+        outputs[strategy_id] = {
+            "signals": signals,
+            "latest_selection": latest_selection.reset_index(drop=True),
+        }
+
+    return outputs
+
+
+def build_rolling_signal_frame(
+    snapshot: pd.DataFrame,
+    histories: dict[str, pd.DataFrame],
+    stock_histories: dict[str, pd.DataFrame] | None,
+    min_amount: float,
+    top_n: int,
+    warmup_days: int,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    strategy = _build_rolling_strategy(min_amount=min_amount, top_n=top_n)
+    outputs = build_multi_strategy_signal_frames(
+        snapshot=snapshot,
+        histories=histories,
+        stock_histories=stock_histories,
+        strategies={strategy.strategy_id: strategy},
+        warmup_days=warmup_days,
+    )
+    result = outputs[strategy.strategy_id]
+    signals = result["signals"].drop(columns=["strategy_id", "strategy_name", "style_tag"], errors="ignore")
+    latest_selection = result["latest_selection"].drop(
+        columns=["strategy_id", "strategy_name", "style_tag"],
+        errors="ignore",
+    )
+    if signals.empty:
+        signals = pd.DataFrame()
+    if latest_selection.empty:
+        latest_selection = pd.DataFrame()
+    return signals.reset_index(drop=True), latest_selection.reset_index(drop=True)
 
 
 def build_candidate_bundle(client: AKShareClient, min_amount: float, top_n: int) -> CandidateBundle:
