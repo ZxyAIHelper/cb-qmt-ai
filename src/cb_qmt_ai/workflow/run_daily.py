@@ -8,7 +8,6 @@ import pandas as pd
 from cb_qmt_ai.backtest.engine import run_backtest
 from cb_qmt_ai.backtest.metrics import summarize_equity_curve
 from cb_qmt_ai.backtest.reports import write_equity_report
-from cb_qmt_ai.broker.qmt_sim import QmtSimulationBroker
 from cb_qmt_ai.config import Settings
 from cb_qmt_ai.data.akshare_client import AKShareClient
 from cb_qmt_ai.data.history_cache import sync_bond_histories, sync_stock_histories
@@ -16,8 +15,12 @@ from cb_qmt_ai.data.pipeline import build_candidate_bundle, build_multi_strategy
 from cb_qmt_ai.data.repository import DataRepository
 from cb_qmt_ai.data.sqlite_store import SQLiteStore
 from cb_qmt_ai.reporting import generate_report_page
+from cb_qmt_ai.sim.account_engine import run_sim_account_day
+from cb_qmt_ai.sim.health import build_strategy_health_frame
 from cb_qmt_ai.strategy.library import build_default_strategy_library
 from cb_qmt_ai.strategy.recommender import build_strategy_recommendations
+
+SIM_ACCOUNT_ID = "default_sim"
 
 
 def _build_cash_signals(strategy_id: str, strategy_name: str, style_tag: str) -> pd.DataFrame:
@@ -123,6 +126,19 @@ def _build_stock_history_map(frame: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
 def _current_run_date() -> str:
     return pd.Timestamp.today().strftime("%Y-%m-%d")
+
+
+def _build_sim_target_positions(primary_latest_selection: pd.DataFrame) -> pd.DataFrame:
+    if primary_latest_selection.empty:
+        return pd.DataFrame(
+            columns=["bond_symbol", "bond_name", "price", "target_weight", "strategy_id"]
+        )
+    target_positions = primary_latest_selection.copy()
+    target_positions["bond_symbol"] = target_positions["symbol"].astype(str)
+    target_positions["price"] = pd.to_numeric(target_positions["price"], errors="coerce").fillna(
+        pd.to_numeric(target_positions.get("cb_close"), errors="coerce")
+    )
+    return target_positions[["bond_symbol", "bond_name", "price", "target_weight", "strategy_id"]]
 
 
 def run_daily_workflow(base_dir: Path) -> dict:
@@ -256,6 +272,7 @@ def run_daily_workflow(base_dir: Path) -> dict:
             ]
         ]
 
+    store.delete_strategy_run(run_date)
     store.upsert_strategy_run(
         metrics_to_store[
             [
@@ -275,8 +292,10 @@ def run_daily_workflow(base_dir: Path) -> dict:
             ]
         ]
     )
+    store.delete_strategy_holding(run_date)
     if not holdings_to_store.empty:
         store.upsert_strategy_holding(holdings_to_store)
+    store.delete_strategy_recommendation(run_date)
     if not recommendation_rows.empty:
         store.upsert_strategy_recommendation(
             recommendation_rows[
@@ -317,36 +336,63 @@ def run_daily_workflow(base_dir: Path) -> dict:
     selected_path = repository.write_csv("data/processed/selected.csv", primary_latest_selection)
     report_path = write_equity_report(base_dir / "data" / "reports" / "equity_curve.csv", primary_backtest.equity_curve)
 
-    broker = QmtSimulationBroker(initial_cash=settings.initial_cash)
-    latest_prices = (
-        primary_signals.sort_values("date").groupby("symbol").tail(1).set_index("symbol")["price"].to_dict()
+    prior_account = store.read_latest_sim_account_before(run_date, SIM_ACCOUNT_ID)
+    prior_positions = store.read_latest_sim_positions_before(run_date, SIM_ACCOUNT_ID)
+    sim_target_positions = _build_sim_target_positions(primary_latest_selection)
+    sim_day = run_sim_account_day(
+        run_date=run_date,
+        account_id=SIM_ACCOUNT_ID,
+        initial_cash=settings.initial_cash,
+        prior_account=prior_account,
+        prior_positions=prior_positions,
+        target_positions=sim_target_positions,
     )
+    store.upsert_sim_account(sim_day.account_frame)
+    store.delete_sim_positions(run_date, SIM_ACCOUNT_ID)
+    if not sim_day.positions_frame.empty:
+        store.upsert_sim_positions(sim_day.positions_frame)
+    store.delete_sim_trades(run_date, SIM_ACCOUNT_ID)
+    if not sim_day.trades_frame.empty:
+        store.insert_sim_trades(sim_day.trades_frame)
+
+    sim_account_history = store.read_sim_account_history(SIM_ACCOUNT_ID, run_date, limit=20)
+    sim_trade_history = store.read_sim_trade_history(SIM_ACCOUNT_ID, run_date, limit=200)
+    strategy_health = build_strategy_health_frame(
+        run_date=run_date,
+        strategy_metrics=metrics_frame,
+        sim_account_history=sim_account_history,
+        sim_trade_history=sim_trade_history,
+    )
+    store.delete_strategy_health(run_date)
+    if not strategy_health.empty:
+        store.upsert_strategy_health(strategy_health)
+
     orders = []
-    for row in primary_latest_selection.itertuples(index=False):
-        price = float(latest_prices.get(row.symbol, row.cb_close))
-        target_weight = float(getattr(row, "target_weight", 1 / max(len(primary_latest_selection), 1)))
-        budget = settings.initial_cash * target_weight
-        quantity = max(int(budget // max(price, 1.0)), 1)
-        broker.place_order(symbol=row.symbol, quantity=quantity, price=price, side="BUY")
-        orders.append({"symbol": row.symbol, "quantity": quantity, "price": price, "side": "BUY"})
+    if not sim_day.trades_frame.empty:
+        orders = (
+            sim_day.trades_frame.loc[sim_day.trades_frame["quantity"].astype(int) > 0, ["bond_symbol", "quantity", "price", "side"]]
+            .rename(columns={"bond_symbol": "symbol"})
+            .to_dict("records")
+        )
     orders_path = repository.write_csv("data/signals/orders.csv", pd.DataFrame(orders))
-    if orders:
+    store.delete_execution_actions(run_date)
+    if not sim_day.trades_frame.empty:
         execution_actions = pd.DataFrame(
             [
                 {
                     "run_date": run_date,
-                    "strategy_id": primary_strategy_id,
-                    "bond_symbol": str(order["symbol"]),
+                    "strategy_id": row.strategy_id,
+                    "bond_symbol": str(row.bond_symbol),
                     "action_type": "rebalance",
-                    "side": str(order["side"]),
-                    "price": float(order["price"]),
-                    "quantity": int(order["quantity"]),
-                    "status": "submitted",
+                    "side": str(row.side),
+                    "price": float(row.price),
+                    "quantity": int(row.quantity),
+                    "status": str(row.status),
                     "broker_order_id": None,
-                    "message": "simulated order",
+                    "message": str(row.message),
                     "created_at": updated_at,
                 }
-                for order in orders
+                for row in sim_day.trades_frame.itertuples(index=False)
             ]
         )
         store.insert_execution_actions(execution_actions)
@@ -366,7 +412,7 @@ def run_daily_workflow(base_dir: Path) -> dict:
         "strategy_recommendations_path": str(recommendations_path),
         "strategy_holdings_path": str(strategy_holdings_path),
         "recommended_strategy_ids": recommended_strategy_ids,
-        "cash": broker.get_cash(),
+        "cash": float(sim_day.account_frame.iloc[0]["cash"]) if not sim_day.account_frame.empty else settings.initial_cash,
         "selected_count": int(len(primary_latest_selection)),
         "backtest_years": settings.backtest_years,
     }

@@ -7,10 +7,13 @@ from urllib.parse import parse_qs, urlparse
 
 from cb_qmt_ai.config import Settings
 from cb_qmt_ai.web.db_queries import (
+    load_account_overview,
     list_run_dates,
     load_execution_rows,
     load_holding_rows,
     load_overview,
+    load_position_rows,
+    load_strategy_health_rows,
     load_strategy_rows,
 )
 from cb_qmt_ai.web.page import build_page_html
@@ -36,12 +39,21 @@ def create_handler_class(db_path: Path):
             if parsed.path == "/api/strategies":
                 self._write_json({"rows": load_strategy_rows(db_path, run_date)})
                 return
+            if parsed.path == "/api/account":
+                self._write_json(load_account_overview(db_path, run_date))
+                return
             if parsed.path == "/api/holdings":
                 strategy_id = query.get("strategy_id", [""])[0]
                 self._write_json({"rows": load_holding_rows(db_path, run_date, strategy_id)})
                 return
+            if parsed.path == "/api/positions":
+                self._write_json({"rows": load_position_rows(db_path, run_date)})
+                return
             if parsed.path == "/api/executions":
                 self._write_json({"rows": load_execution_rows(db_path, run_date)})
+                return
+            if parsed.path == "/api/health":
+                self._write_json({"rows": load_strategy_health_rows(db_path, run_date)})
                 return
             self.send_error(404, "Not Found")
 

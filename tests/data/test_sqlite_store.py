@@ -171,6 +171,79 @@ def seed_browser_db(db_path: Path) -> SQLiteStore:
             ]
         )
     )
+    store.upsert_sim_account(
+        pd.DataFrame(
+            [
+                {
+                    "run_date": "2026-05-15",
+                    "account_id": "default_sim",
+                    "cash": 80100.0,
+                    "market_value": 19899.716,
+                    "total_asset": 99999.716,
+                    "nav": 0.99999716,
+                    "daily_pnl": -0.284,
+                    "daily_return": -0.00000284,
+                    "updated_at": timestamp,
+                }
+            ]
+        )
+    )
+    store.upsert_sim_positions(
+        pd.DataFrame(
+            [
+                {
+                    "run_date": "2026-05-15",
+                    "account_id": "default_sim",
+                    "bond_symbol": "118018",
+                    "bond_name": "瑞科转债",
+                    "quantity": 122,
+                    "avg_cost": 163.0,
+                    "close_price": 163.178,
+                    "market_value": 19907.716,
+                    "unrealized_pnl": 21.716,
+                    "updated_at": timestamp,
+                }
+            ]
+        )
+    )
+    store.insert_sim_trades(
+        pd.DataFrame(
+            [
+                {
+                    "trade_id": "SIMTRADE-1",
+                    "run_date": "2026-05-15",
+                    "account_id": "default_sim",
+                    "strategy_id": "baseline_multi_factor",
+                    "bond_symbol": "118018",
+                    "side": "BUY",
+                    "price": 163.178,
+                    "quantity": 122,
+                    "amount": 19907.716,
+                    "status": "filled",
+                    "message": "filled",
+                    "created_at": timestamp,
+                }
+            ]
+        )
+    )
+    store.upsert_strategy_health(
+        pd.DataFrame(
+            [
+                {
+                    "run_date": "2026-05-15",
+                    "strategy_id": "baseline_multi_factor",
+                    "strategy_name": "Baseline Multi-Factor",
+                    "recent_20d_backtest_return": 0.23,
+                    "recent_20d_sim_return": 0.18,
+                    "return_gap": -0.05,
+                    "recent_20d_execution_fill_rate": 1.0,
+                    "recent_20d_max_drawdown": -0.04,
+                    "health_status": "观察",
+                    "updated_at": timestamp,
+                }
+            ]
+        )
+    )
     return store
 
 
@@ -200,6 +273,10 @@ def test_sqlite_store_initializes_all_tables(tmp_path: Path) -> None:
         "strategy_holding",
         "strategy_recommendation",
         "execution_action",
+        "sim_account",
+        "sim_position",
+        "sim_trade",
+        "strategy_health",
     }.issubset(tables)
 
 
@@ -373,3 +450,47 @@ def test_upsert_execution_actions(tmp_path: Path) -> None:
 
     rows = store.read_execution_actions("2026-05-15")
     assert rows.loc[0, "status"] == "submitted"
+
+
+def test_upsert_sim_account_and_positions(tmp_path: Path) -> None:
+    store = SQLiteStore(tmp_path / "test.db")
+    store.initialize_schema()
+
+    store.upsert_sim_account(
+        pd.DataFrame(
+            [
+                {
+                    "run_date": "2026-05-16",
+                    "account_id": "default_sim",
+                    "cash": 50000.0,
+                    "market_value": 52000.0,
+                    "total_asset": 102000.0,
+                    "nav": 1.02,
+                    "daily_pnl": 2000.0,
+                    "daily_return": 0.02,
+                    "updated_at": "2026-05-16T10:00:00",
+                }
+            ]
+        )
+    )
+    store.upsert_sim_positions(
+        pd.DataFrame(
+            [
+                {
+                    "run_date": "2026-05-16",
+                    "account_id": "default_sim",
+                    "bond_symbol": "118018",
+                    "bond_name": "瑞科转债",
+                    "quantity": 100,
+                    "avg_cost": 160.0,
+                    "close_price": 163.178,
+                    "market_value": 16317.8,
+                    "unrealized_pnl": 317.8,
+                    "updated_at": "2026-05-16T10:00:00",
+                }
+            ]
+        )
+    )
+
+    assert len(store.read_sim_account("2026-05-16")) == 1
+    assert len(store.read_sim_positions("2026-05-16", "default_sim")) == 1

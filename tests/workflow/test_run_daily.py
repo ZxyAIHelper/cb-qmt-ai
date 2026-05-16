@@ -248,6 +248,10 @@ def test_run_daily_workflow_persists_strategy_and_execution_records(tmp_path: Pa
         strategy_holding_count = conn.execute("select count(*) from strategy_holding").fetchone()[0]
         strategy_recommendation_count = conn.execute("select count(*) from strategy_recommendation").fetchone()[0]
         execution_action_count = conn.execute("select count(*) from execution_action").fetchone()[0]
+        sim_account_count = conn.execute("select count(*) from sim_account").fetchone()[0]
+        sim_position_count = conn.execute("select count(*) from sim_position").fetchone()[0]
+        sim_trade_count = conn.execute("select count(*) from sim_trade").fetchone()[0]
+        strategy_health_count = conn.execute("select count(*) from strategy_health").fetchone()[0]
     finally:
         conn.close()
 
@@ -256,3 +260,32 @@ def test_run_daily_workflow_persists_strategy_and_execution_records(tmp_path: Pa
     assert strategy_holding_count == 3
     assert strategy_recommendation_count == 3
     assert execution_action_count == 1
+    assert sim_account_count == 1
+    assert sim_position_count == 1
+    assert sim_trade_count == 1
+    assert strategy_health_count == 3
+
+
+def test_run_daily_workflow_is_idempotent_for_same_day_rerun(tmp_path: Path, monkeypatch) -> None:
+    _install_stubbed_workflow(monkeypatch)
+
+    first = run_daily_workflow(base_dir=tmp_path)
+    second = run_daily_workflow(base_dir=tmp_path)
+
+    import sqlite3
+
+    conn = sqlite3.connect(tmp_path / "data/sqlite/cb_qmt_ai.db")
+    try:
+        sim_trade_count = conn.execute("select count(*) from sim_trade").fetchone()[0]
+        execution_action_count = conn.execute("select count(*) from execution_action").fetchone()[0]
+        sim_position_count = conn.execute("select count(*) from sim_position").fetchone()[0]
+        strategy_health_count = conn.execute("select count(*) from strategy_health").fetchone()[0]
+    finally:
+        conn.close()
+
+    assert first["status"] == "ok"
+    assert second["status"] == "ok"
+    assert sim_trade_count == 1
+    assert execution_action_count == 1
+    assert sim_position_count == 1
+    assert strategy_health_count == 3

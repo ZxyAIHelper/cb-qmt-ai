@@ -15,6 +15,8 @@ def test_build_page_html_contains_main_sections() -> None:
     assert "数据库浏览页" in html
     assert "运行日期" in html
     assert "策略结果" in html
+    assert "模拟账户摘要" in html
+    assert "策略健康度" in html
     assert "执行动作" in html
     assert "/api/dates" in html
 
@@ -36,6 +38,24 @@ def test_overview_endpoint_returns_summary_and_db_stats(tmp_path: Path) -> None:
     assert payload["top_strategy_id"] == "baseline_multi_factor"
     assert "db_stats" in payload
     assert payload["db_stats"]["bond_daily_rows"] == 1
+
+
+def test_account_endpoint_returns_sim_account_summary(tmp_path: Path) -> None:
+    db_path = tmp_path / "test.db"
+    seed_browser_db(db_path)
+    payload = _request_json(db_path, "/api/account?date=2026-05-15")
+
+    assert payload["account_id"] == "default_sim"
+    assert payload["total_asset"] == 99999.716
+
+
+def test_health_endpoint_returns_strategy_health_rows(tmp_path: Path) -> None:
+    db_path = tmp_path / "test.db"
+    seed_browser_db(db_path)
+    payload = _request_json(db_path, "/api/health?date=2026-05-15")
+
+    assert len(payload["rows"]) == 1
+    assert payload["rows"][0]["health_status"] == "观察"
 
 
 def _request_json(db_path: Path, path: str) -> dict:

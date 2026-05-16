@@ -56,6 +56,28 @@ def load_overview(db_path: Path, run_date: str) -> dict:
     }
 
 
+def load_account_overview(db_path: Path, run_date: str, account_id: str = "default_sim") -> dict:
+    query = """
+    SELECT run_date, account_id, cash, market_value, total_asset, nav, daily_pnl, daily_return
+    FROM sim_account
+    WHERE run_date = ? AND account_id = ?
+    LIMIT 1
+    """
+    rows = _query_dicts(db_path, query, [run_date, account_id])
+    if rows:
+        return rows[0]
+    return {
+        "run_date": run_date,
+        "account_id": account_id,
+        "cash": 0.0,
+        "market_value": 0.0,
+        "total_asset": 0.0,
+        "nav": 0.0,
+        "daily_pnl": 0.0,
+        "daily_return": 0.0,
+    }
+
+
 def load_strategy_rows(db_path: Path, run_date: str) -> list[dict]:
     query = """
     SELECT
@@ -96,6 +118,35 @@ def load_execution_rows(db_path: Path, run_date: str) -> list[dict]:
     FROM execution_action
     WHERE run_date = ?
     ORDER BY created_at ASC, bond_symbol ASC
+    """
+    return _query_dicts(db_path, query, [run_date])
+
+
+def load_position_rows(db_path: Path, run_date: str, account_id: str = "default_sim") -> list[dict]:
+    query = """
+    SELECT run_date, account_id, bond_symbol, bond_name, quantity, avg_cost, close_price, market_value, unrealized_pnl
+    FROM sim_position
+    WHERE run_date = ? AND account_id = ?
+    ORDER BY bond_symbol ASC
+    """
+    return _query_dicts(db_path, query, [run_date, account_id])
+
+
+def load_strategy_health_rows(db_path: Path, run_date: str) -> list[dict]:
+    query = """
+    SELECT
+        run_date,
+        strategy_id,
+        strategy_name,
+        recent_20d_backtest_return,
+        recent_20d_sim_return,
+        return_gap,
+        recent_20d_execution_fill_rate,
+        recent_20d_max_drawdown,
+        health_status
+    FROM strategy_health
+    WHERE run_date = ?
+    ORDER BY strategy_id ASC
     """
     return _query_dicts(db_path, query, [run_date])
 
