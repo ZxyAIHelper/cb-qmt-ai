@@ -1,86 +1,155 @@
 # cb-qmt-ai
 
-可转债日频数据获取、回测和 QMT 模拟交易项目。
+`cb-qmt-ai` 是一个面向 A 股可转债的日频研究与模拟执行项目，围绕“数据抓取 -> 候选池构建 -> 多策略回测 -> 推荐策略生成 -> QMT 模拟执行 -> SQLite 可视化查看”搭建了一条可重复运行的研究流水线。
 
-## 功能
+适合用来做：
 
-- 用 AKShare 获取可转债和正股日频数据
-- 构建双低增强轮动候选池
-- 自动运行 3 年日频滚动回测
-- 通过 QMT 模拟适配器执行信号
-- 在 AKShare 单接口失败时自动回退到内置样例数据，保证流程可跑通
+- 可转债多因子轮动原型研究
+- 日频历史回测与策略对比
+- 信号落地前的模拟执行联调
+- 本地 SQLite 数据缓存和结果浏览
 
-## 开发
+## Features
+
+- 使用 AKShare 获取可转债与正股日频数据
+- 构建可转债候选池，并支持双低与动量增强类策略
+- 内置多策略库，统一输出指标、推荐排序与持仓
+- 运行 3 年滚动回测，生成净值与绩效报告
+- 将市场快照、历史数据、策略结果写入 SQLite
+- 提供本地数据库浏览页，查看每日策略结果、持仓和执行动作
+- 当外部数据接口不可用时，可回退到样例流程，方便开发验证
+
+## Project Structure
+
+```text
+src/cb_qmt_ai/
+├── backtest/    # 回测引擎、指标统计、报告输出
+├── broker/      # QMT 模拟执行适配层
+├── data/        # 数据抓取、缓存、SQLite 存储
+├── strategy/    # 因子、过滤器、打分和策略库
+├── web/         # 本地 SQLite 浏览页
+├── workflow/    # 每日工作流入口
+└── cli.py       # 命令行启动入口
+```
+
+## Quick Start
+
+### 1. Install
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+```
+
+### 2. Run tests
+
+```bash
 pytest tests -v
+```
+
+### 3. Run the daily workflow
+
+```bash
 PYTHONPATH=src python -m cb_qmt_ai.cli
 ```
 
-## 输出目录
+这一步会自动完成：
 
-- `data/raw/`：原始市场快照
-- `data/processed/`：候选池和选中标的
-- `data/signals/`：信号和模拟委托
-- `data/reports/`：回测净值曲线
-- `data/sqlite/`：SQLite 主数据源和运行结果库
+- 市场快照抓取
+- 候选池构建
+- 历史数据补齐与 SQLite 缓存
+- 多策略回测与推荐
+- 信号、委托和报告输出
 
-## Strategy Library Outputs
+## Local Database Browser
 
-- `data/reports/strategy_metrics.csv`：所有已配置策略的统一评估指标
-- `data/reports/strategy_recommendations.csv`：按稳健推荐分排序后的推荐策略
-- `data/reports/recommended_strategy_holdings.csv`：推荐策略当前持仓
-- `data/reports/report.html`：静态可视化报告页
-- `data/signals/latest_signals.csv`：当前主推荐策略的最新信号
-- `data/processed/selected.csv`：当前主推荐策略的最新选中标的
-- `data/signals/orders.csv`：当前主推荐策略的模拟委托
-- `data/reports/equity_curve.csv`：当前主推荐策略的净值曲线
-
-## SQLite Cache
-
-项目现在会把市场数据和策略结果写入 `data/sqlite/cb_qmt_ai.db`。
-
-- `bond_snapshot`：每日可转债全市场快照
-- `bond_daily`：可转债日线历史
-- `stock_daily`：正股日线历史
-- `strategy_run`：每次运行的策略指标结果
-- `strategy_holding`：每次运行的推荐策略持仓
-- `strategy_recommendation`：每日最终推荐策略排名
-- `execution_action`：模拟执行或后续实盘执行记录
-
-运行逻辑是：
-
-- 优先从 SQLite 读取历史数据
-- 缺历史时再向 AKShare 补数
-- 首次抓取走全量窗口
-- 后续运行只做增量更新
-- CSV 和 HTML 输出继续保留，作为查看和兼容层
-
-## Database Browser
-
-启动本地数据库浏览页：
+启动本地浏览页：
 
 ```bash
 PYTHONPATH=src python -m cb_qmt_ai.web.app
 ```
 
-然后打开 `http://127.0.0.1:8000`，就可以直接查看 SQLite 里的：
+然后访问 [http://127.0.0.1:8000](http://127.0.0.1:8000)。
 
-- 按 `run_date` 切换的策略结果
-- 某个策略当天持仓
-- 当天执行动作
-- 数据库当前统计信息
+页面支持查看：
 
-## 当前实现说明
+- 按 `run_date` 切换的策略运行结果
+- 推荐策略持仓明细
+- 模拟执行动作
+- 数据库整体概览
 
-- 当前版本是日频研究、多策略比较和模拟执行闭环
-- 回测默认使用 3 年历史窗口，按天滚动重建候选池并生成等权组合收益
-- 当前会运行一组固定策略，并输出统一指标、推荐排序和主推荐策略的执行结果
-- 当前因子注册表包含：
-  `double_low`、`price_to_conversion`、`listing_age_days`、`bond_momentum_5d/10d/20d/60d`、`stock_momentum_5d/10d/20d/60d`、`volatility_5d/20d/60d`、`avg_volume_5d/20d/60d`、`max_drawdown_20d/60d`、`price_percentile_20d/60d`、`rsi_14`、`remaining_size`、`pure_bond_value`、`pure_bond_premium_rate`
-- 因子是注册表驱动的，入口在 `src/cb_qmt_ai/strategy/factors.py`，后面可以继续按同样方式扩充
-- QMT 目前通过 `QmtSimulationBroker` 走模拟适配层；如果你后续提供真实 QMT Python 接口位置，可以继续替换成真正的模拟柜台接入
-- 当前公开数据方案仍然存在现实限制：部分静态字段使用当前快照回填到历史回测，适合作为研究原型，不应直接视作无偏实盘级回测
+## Output Artifacts
+
+运行后会在本地产生以下目录和文件：
+
+- `data/raw/`：原始市场快照
+- `data/processed/`：候选池与选中标的
+- `data/signals/`：最新信号与模拟委托
+- `data/reports/`：回测净值、指标汇总与 HTML 报告
+- `data/sqlite/`：SQLite 主数据与策略运行结果
+
+重点输出包括：
+
+- `data/reports/strategy_metrics.csv`
+- `data/reports/strategy_recommendations.csv`
+- `data/reports/recommended_strategy_holdings.csv`
+- `data/reports/report.html`
+- `data/signals/latest_signals.csv`
+- `data/signals/orders.csv`
+- `data/reports/equity_curve.csv`
+
+## Built-in Strategy Library
+
+当前默认策略库包含：
+
+- `baseline_multi_factor`
+- `pure_double_low`
+- `double_low_momentum`
+
+当前因子注册表已覆盖：
+
+- `double_low`
+- `price_to_conversion`
+- `listing_age_days`
+- `bond_momentum_5d/10d/20d/60d`
+- `stock_momentum_5d/10d/20d/60d`
+- `volatility_5d/20d/60d`
+- `avg_volume_5d/20d/60d`
+- `max_drawdown_20d/60d`
+- `price_percentile_20d/60d`
+- `rsi_14`
+- `remaining_size`
+- `pure_bond_value`
+- `pure_bond_premium_rate`
+
+后续可以从 `src/cb_qmt_ai/strategy/factors.py` 和 `src/cb_qmt_ai/strategy/library.py` 继续扩展。
+
+## SQLite Schema
+
+项目会把核心数据写入 `data/sqlite/cb_qmt_ai.db`，当前主要表包括：
+
+- `bond_snapshot`
+- `bond_daily`
+- `stock_daily`
+- `strategy_run`
+- `strategy_holding`
+- `strategy_recommendation`
+- `execution_action`
+
+整体缓存策略是：
+
+- 优先从 SQLite 读取历史数据
+- 数据缺失时再调用 AKShare 增量补齐
+- 首次运行进行全量窗口回填
+- 后续运行尽量只做增量更新
+
+## Notes
+
+- 当前版本更偏向研究原型与模拟执行闭环，不是生产级交易系统
+- 部分历史字段可能基于当前快照回填，回测结果不应直接视作无偏实盘表现
+- QMT 目前接的是模拟适配层，若后续接入真实柜台接口，还需要补足实盘接入细节
+
+## License
+
+暂未声明，默认保留所有权利。如需开源发布，建议补充明确的许可证。

@@ -3,3 +3,10 @@
 .venv/
 __pycache__/
 *.pyc
+.runtime/
+data/raw/
+data/processed/
+data/signals/
+data/reports/
+data/sqlite/
+src/cb_qmt_ai.egg-info/
